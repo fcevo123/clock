@@ -1,0 +1,30 @@
+name: Update weather
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch weather for all cities
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request
+          cities=[(25.13,121.74),(25.04,121.56),(25.01,121.46),(24.99,121.31),(24.81,120.97),(24.56,120.82),(24.15,120.67),(24.08,120.54),(23.91,120.68),(23.71,120.54),(23.48,120.45),(22.99,120.21),(22.63,120.3),(22.67,120.49),(24.76,121.75),(23.98,121.6),(22.76,121.14),(23.57,119.58),(24.43,118.32),(26.16,119.95)]
+          out={}
+          for i,(la,lo) in enumerate(cities):
+              u=f"https://api.open-meteo.com/v1/forecast?latitude={la}&longitude={lo}&current=temperature_2m,relative_humidity_2m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTaipei&forecast_days=7"
+              out[str(i)]=json.load(urllib.request.urlopen(u,timeout=20))
+          json.dump(out,open('weather.json','w'))
+          PY
+      - name: Commit if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add weather.json
+          git diff --cached --quiet || git commit -m "Update weather data"
+          git push
