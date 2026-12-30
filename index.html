@@ -121,9 +121,8 @@ function get(u,ok,no){var x=new XMLHttpRequest(),done=0;function bad(){if(!done)
 var timer;
 function weather(){
  clearTimeout(timer);timer=setTimeout(weather,18e5);
- var my=ci,q='latitude='+CITY[ci][1]+'&longitude='+CITY[ci][2];
- function ok(s){if(my!==ci)return true;var n=new Date().getTime();if(!use(s,n))return false;save('wx',my+'|'+n+'|'+s);return true}
- get('https://api.open-meteo.com/v1/forecast?'+q+'&current=temperature_2m,relative_humidity_2m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTaipei&forecast_days=7',ok,function(){if(my===ci){clearTimeout(timer);timer=setTimeout(weather,3e5);show()}})}
+ var my=ci;
+ get('weather.json?t='+Math.floor(new Date().getTime()/18e5),function(t){try{var j=JSON.parse(t),d=j[my];if(!d)return false;if(my!==ci)return true;data=d;got=new Date().getTime();show();return true}catch(e){return false}},function(){if(my===ci){clearTimeout(timer);timer=setTimeout(weather,3e5);show()}})}
 var i,l='';for(i=0;i<CITY.length;i++)l+='<a data-i="'+i+'">'+CITY[i][0]+'</a>';$('list').innerHTML=l;
 $('city').onclick=function(){$('pick').style.display='block'};
 $('pick').onclick=function(e){var v=e.target.getAttribute('data-i');$('pick').style.display='none';if(v!==null&&+v!==ci){ci=+v;save('city',v);data=null;show();weather()}};
