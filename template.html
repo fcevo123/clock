@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>桌面時鐘</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="桌面時鐘">
+<meta name="format-detection" content="telephone=no">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#17101a;color:#fff4ea;font-family:"PingFang TC","Helvetica Neue","Noto Sans CJK TC",sans-serif;-webkit-user-select:none;-webkit-text-size-adjust:100%}
+#s{position:absolute;left:0;top:0;width:1024px;height:768px;-webkit-transform-origin:0 0;transform-origin:0 0}
+.b{position:absolute;border:2px solid #5d3a40;border-radius:20px;background:#21151f}
+.t{position:absolute;white-space:nowrap}
+.r{font-family:"Arial Rounded MT Bold","Helvetica Neue",sans-serif}
+svg{display:block}
+table{border-collapse:collapse;width:100%;table-layout:fixed}
+th{font-size:18px;line-height:20px;padding:5px 0;background:#3a2229;font-weight:600}
+th small{display:block;font-size:10px;line-height:12px}
+td,th{border:1px solid #5d3a40;text-align:center}
+td{font-size:21px;font-weight:600}
+td span{display:inline-block;width:38px;height:38px;line-height:38px;border-radius:19px}
+.w{color:#ff8d84}.now{background:#ffd062;color:#2a1a14}
+.f{position:absolute;top:50px;width:70px;height:156px;border:1px solid #5d3a40;border-radius:12px;text-align:center;font-weight:600;font-size:17px}
+.f svg{margin:4px auto 6px}.f p{line-height:24px}
+.hi{color:#ffa45c}.lo{color:#7cc4ff}
+#pick{display:none;position:absolute;left:0;top:0;width:1024px;height:768px;background:#17101a;text-align:center;padding-top:70px}
+#pick h2{font-size:30px;margin-bottom:26px}
+#pick a{display:inline-block;width:180px;height:66px;line-height:62px;margin:8px;border:2px solid #5d3a40;border-radius:16px;font-size:24px;background:#21151f}
+</style></head><body><div id="s">
+<div class="t" id="lunar" style="left:26px;top:28px;font-size:26px;font-weight:600;color:#ffc07a"></div>
+<div class="t" id="hello" style="right:26px;top:28px;font-size:25px;font-weight:600"></div>
+<div class="b" style="left:20px;top:76px;width:600px;height:392px">
+ <div class="t r" id="clock" style="left:0;width:596px;top:22px;text-align:center;font-size:212px;line-height:230px;color:#ff6a2b"></div>
+ <div class="t" id="dz" style="left:28px;top:274px;font-size:38px;font-weight:600"></div>
+ <div class="t" id="de" style="left:28px;top:332px;font-size:23px;font-weight:600;color:#e9d5c8"></div>
+ <div class="t r" id="ap" style="right:136px;top:274px;font-size:36px;color:#ff6a2b"></div>
+ <div class="t r" id="sec" style="right:136px;top:328px;font-size:28px"></div>
+ <div class="t" id="face" style="right:24px;top:270px"></div>
+</div>
+<div class="b" style="left:20px;top:484px;width:600px;height:264px">
+ <div class="t" id="wi" style="left:26px;top:38px"></div>
+ <div class="t r" id="wt" style="left:216px;top:84px;font-size:76px;line-height:90px;color:#ffe3b8"></div>
+ <div class="t" id="wd" style="left:384px;top:36px;font-size:24px;line-height:48px;font-weight:600"></div>
+</div>
+<div class="b" style="left:636px;top:76px;width:368px;height:420px;padding:0 12px">
+ <div class="t r" id="mon" style="left:18px;top:16px;font-size:25px;line-height:32px"></div>
+ <div class="t" style="right:16px;top:6px"><svg width="78" height="50" viewBox="0 0 78 50"><path d="M58 38q16 2 14-12" fill="none" stroke="#e58a3c" stroke-width="7" stroke-linecap="round"/><ellipse cx="42" cy="36" rx="25" ry="12" fill="#f2a254"/><path d="M7 32L8 15l9 7h8l9-7 1 17q0 13-14 13T7 32z" fill="#ffc07a"/><path d="M12 31q3 3 6 0M24 31q3 3 6 0M19 36l2 2 2-2" fill="none" stroke="#3a2229" stroke-width="2" stroke-linecap="round"/><text x="42" y="19" font-size="13" fill="#ffd9b0">z</text><text x="51" y="12" font-size="10" fill="#ffd9b0">z</text></svg></div>
+ <div id="cal" style="position:absolute;left:12px;right:12px;top:60px"></div>
+ <div class="t" id="note" style="left:18px;bottom:8px;font-size:18px;font-weight:600;color:#ffd9b0"></div>
+</div>
+<div class="b" id="fc" style="left:636px;top:512px;width:368px;height:236px"><div class="t" id="city" style="left:0;top:0;padding:14px 18px;font-size:18px;font-weight:600"></div><div id="days"></div></div>
+<div id="pick"><h2>選擇城市</h2><div id="list"></div></div>
+</div><script>
+(function(){
+var NM=[[18,12],[47,1],[77,2],[106,3],[136,4],[165,5],[194,6],[224,7],[253,8],[282,9],[312,10],[342,11],[372,12],[401,1],[431,2],[461,3],[490,4],[520,5],[549,6],[578,7],[608,8],[637,9],[666,10],[696,11],[726,12],[755,1],[785,2],[815,3],[845,4],[874,5],[904,-5],[933,6],[962,7],[992,8],[1021,9],[1050,10],[1080,11],[1110,12],[1139,1],[1169,2],[1199,3],[1228,4],[1258,5],[1287,6],[1317,7],[1346,8],[1376,9],[1405,10],[1434,11],[1464,12],[1494,1],[1523,2],[1553,3],[1582,4],[1612,5],[1642,6],[1671,7],[1701,8],[1730,9],[1760,10],[1789,11],[1819,12],[1848,1],[1877,2],[1907,3],[1937,-3],[1966,4],[1996,5],[2025,6],[2055,7],[2085,8],[2114,9],[2144,10],[2173,11],[2203,12],[2232,1],[2262,2],[2291,3],[2320,4],[2350,5],[2379,6],[2409,7],[2439,8],[2468,9],[2498,10],[2528,11],[2557,12],[2587,1],[2616,2],[2646,3],[2675,4],[2704,5],[2734,6],[2763,7],[2793,8],[2822,9],[2852,10],[2882,11],[2912,-11],[2941,12],[2971,1],[3000,2],[3030,3],[3059,4],[3088,5],[3118,6],[3147,7],[3177,8],[3206,9],[3236,10],[3266,11],[3295,12],[3325,1],[3355,2],[3384,3],[3414,4],[3443,5],[3472,6],[3502,7],[3531,8],[3560,9],[3590,10],[3620,11],[3649,12],[3679,1],[3709,2],[3739,3],[3768,4],[3798,5],[3827,6],[3856,-6],[3886,7],[3915,8],[3944,9],[3974,10],[4003,11],[4033,12],[4063,1],[4093,2],[4123,3],[4152,4],[4182,5],[4211,6],[4240,7],[4270,8],[4299,9],[4328,10],[4358,11],[4387,12],[4417,1],[4447,2],[4477,3],[4506,4],[4536,5],[4565,6],[4595,7],[4624,8],[4654,9],[4683,10],[4712,11],[4742,12],[4771,1],[4801,2],[4831,3],[4860,4],[4890,5],[4920,-5],[4949,6],[4979,7],[5008,8],[5038,9],[5067,10],[5097,11],[5126,12],[5155,1],[5185,2],[5214,3],[5244,4],[5274,5],[5303,6],[5333,7],[5362,8],[5392,9],[5422,10],[5451,11],[5481,12],[5510,1],[5539,2],[5569,3],[5598,4],[5628,5],[5657,6],[5687,7],[5717,8],[5746,9],[5776,10],[5806,11],[5835,12],[5865,1],[5894,2],[5924,-2],[5953,3],[5982,4],[6012,5],[6041,6],[6071,7],[6100,8],[6130,9],[6160,10],[6189,11],[6219,12],[6249,1],[6278,2],[6308,3],[6337,4],[6366,5],[6396,6],[6425,7],[6454,8],[6484,9],[6514,10],[6543,11],[6573,12],[6603,1],[6633,2],[6662,3],[6692,4],[6721,5],[6750,6],[6780,7],[6809,-7],[6838,8],[6868,9],[6897,10],[6927,11],[6957,12],[6987,1],[7017,2],[7046,3],[7076,4],[7105,5],[7134,6],[7164,7],[7193,8],[7222,9],[7252,10],[7281,11]];
+var CITY=[['基隆',25.13,121.74],['台北',25.04,121.56],['新北',25.01,121.46],['桃園',24.99,121.31],['新竹',24.81,120.97],['苗栗',24.56,120.82],['台中',24.15,120.67],['彰化',24.08,120.54],['南投',23.91,120.68],['雲林',23.71,120.54],['嘉義',23.48,120.45],['台南',22.99,120.21],['高雄',22.63,120.3],['屏東',22.67,120.49],['宜蘭',24.76,121.75],['花蓮',23.98,121.6],['台東',22.76,121.14],['澎湖',23.57,119.58],['金門',24.43,118.32],['馬祖',26.16,119.95]];
+var WZ='日一二三四五六',WE=['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'],ME=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+var NOTE=['Keep smiling!','今天也辛苦了','記得喝水','慢慢來就好','深呼吸一下','早點休息喔','出去走走吧'];
+function $(i){return document.getElementById(i)}
+var last={};function put(i,h){if(last[i]!==h){last[i]=h;$(i).innerHTML=h}}
+function load(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function save(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function p2(n){return n<10?'0'+n:''+n}
+function fit(){var w=window.innerWidth,h=window.innerHeight,k=Math.min(w/1024,h/768),t='translate('+(w-1024*k)/2+'px,'+(h-768*k)/2+'px) scale('+k+')';$('s').style.webkitTransform=t;$('s').style.transform=t}
+function lunar(d){
+ var n=Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2026,0,1))/864e5),y=2025,i,c=null;
+ for(i=0;i<NM.length&&NM[i][0]<=n;i++){c=NM[i];if(c[1]===1)y++}
+ if(!c||n-c[0]>29)return '';
+ var k=n-c[0]+1,m=Math.abs(c[1]),t=(y-4)%10,z=(y-4)%12,D='一二三四五六七八九十';
+ var ds=k<=10?'初'+D.charAt(k-1):k<20?'十'+D.charAt(k-11):k===20?'二十':k<30?'廿'+D.charAt(k-21):'三十';
+ return '農曆 '+'甲乙丙丁戊己庚辛壬癸'.charAt(t)+'子丑寅卯辰巳午未申酉戌亥'.charAt(z)+'鼠牛虎兔龍蛇馬羊猴雞狗豬'.charAt(z)+'年　'+(c[1]<0?'閏':'')+'正二三四五六七八九十冬臘'.charAt(m-1)+'月'+ds}
+var FACE='<path d="M42 50q3 4 6 0M54 50q3 4 6 0M47 57q4 4 8 0" fill="none" stroke="#6b3b2a" stroke-width="2.5" stroke-linecap="round"/>';
+function sun(){var s='',i;for(i=0;i<12;i++)s+='<path d="M51 9l6 13H45z" fill="#ffb02e" transform="rotate('+i*30+' 51 51)"/>';return s+'<circle cx="51" cy="51" r="27" fill="#ffd062"/>'}
+function moon(){return '<path d="M62 16a36 36 0 1 0 24 50A30 30 0 0 1 62 16z" fill="#ffe08a"/>'}
+function cloud(c){return '<g fill="'+c+'"><circle cx="32" cy="60" r="17"/><circle cx="51" cy="49" r="22"/><circle cx="71" cy="60" r="16"/><rect x="30" y="56" width="43" height="21" rx="10"/></g>'}
+function icon(c,px,night){var a='',f='',y=0,o=night?moon():sun();
+ if(c<=1){a=o;if(!night)f=FACE}
+ else if(c===2){a='<g transform="translate(34,-6) scale(.62)">'+o+'</g>'+cloud('#f3eefb');f=1}
+ else if(c===3||c===45||c===48){a='<g transform="translate(34,-4) scale(.62)">'+cloud('#b9b4dd')+'</g>'+cloud('#f3eefb');f=1;if(c>3)a+='<path d="M22 86h40M36 94h40" stroke="#b9b4dd" stroke-width="4" stroke-linecap="round"/>'}
+ else{y=-10;a=cloud(c>=95?'#a9a5c9':'#dcdcf2');f=1;
+  if((c>=71&&c<=77)||c===85||c===86)a+='<g fill="#fff"><circle cx="34" cy="86" r="4"/><circle cx="51" cy="93" r="4"/><circle cx="68" cy="86" r="4"/></g>';
+  else a+='<path d="M35 82l-4 11M'+(c>=95?'70 82l-4 11':'53 82l-4 11M71 82l-4 11')+'" stroke="#62b5ff" stroke-width="5" stroke-linecap="round"/>';
+  if(c>=95)a+='<path d="M54 74l-11 14h8l-4 12 13-16h-8z" fill="#ffd062"/>'}
+ if(f===1)f='<g transform="translate(0,9)">'+FACE+'</g>';
+ return '<svg width="'+px+'" height="'+px+'" viewBox="0 0 102 102"><g transform="translate(0,'+y+')">'+a+f+'</g></svg>'}
+function name(c){return c===0?'晴 • Clear':c===1?'大致晴朗 • Sunny':c===2?'晴時多雲 • Fair':c===3?'多雲 • Cloudy':c<50?'有霧 • Foggy':c<60?'毛毛雨 • Drizzle':c<70?'下雨 • Rain':c<80?'下雪 • Snow':c<83?'陣雨 • Showers':c<90?'陣雪 • Snow':'雷雨 • Storm'}
+function calendar(d){
+ var y=d.getFullYear(),m=d.getMonth(),t=d.getDate(),f=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate(),r=Math.ceil((f+n)/7),h='<table><tr>',i,j,k,c;
+ for(i=0;i<7;i++)h+='<th'+(i%6?'':' class="w"')+'>'+WZ.charAt(i)+'<small>'+WE[i].slice(0,3)+'</small></th>';
+ h+='</tr>';
+ for(j=0;j<r;j++){h+='<tr style="height:'+Math.floor(270/r)+'px">';for(i=0;i<7;i++){k=j*7+i-f+1;c=k===t?'now':i%6?'':'w';h+='<td>'+(k>0&&k<=n?'<span class="'+c+'">'+k+'</span>':'')+'</td>'}h+='</tr>'}
+ return h+'</table>'}
+var dayKey='';
+function tick(){
+ var d=new Date(),h=d.getHours(),w=d.getDay(),key=d.toDateString();
+ put('clock',(h%12||12)+':'+p2(d.getMinutes()));put('sec',p2(d.getSeconds()));put('ap',h<12?'AM':'PM');
+ put('hello',h>=5&&h<12?'Good Morning! 祝你今日好心情':h>=12&&h<18?'Good Afternoon! 午安':h>=18&&h<23?'Good Evening! 晚安':'Good Night! 早點休息');
+ put('face',icon(0,92,h<6||h>=18));
+ if(key!==dayKey){dayKey=key;
+  put('lunar',lunar(d));put('dz',(d.getMonth()+1)+'月'+d.getDate()+'日 • 星期'+WZ.charAt(w));put('de',WE[w]+' • '+ME[d.getMonth()]+' '+d.getDate());
+  put('mon',ME[d.getMonth()]+' '+d.getFullYear()+' • '+(d.getMonth()+1)+'月');put('cal',calendar(d));put('note','今日事 • '+NOTE[w]);show()}
+ setTimeout(tick,1010-new Date().getMilliseconds())}
+var ci=parseInt(load('city'),10);if(!(ci>=0&&ci<CITY.length))ci=1;
+var data=null,got=0;
+function use(s,at){try{var j=JSON.parse(s);if(!j.current||!j.daily||!j.daily.time)return false;data=j;got=at;show();return true}catch(e){return false}}
+function show(){
+ put('city',CITY[ci][0]+' • 未來五日天氣 ▾');
+ var old=!data||new Date().getTime()-got>216e5;
+ if(old){put('wi','');put('wt','--');put('wd','天氣暫時<br>讀不到');put('days','');return}
+ var c=data.current,q=data.daily,d=new Date(),iso=d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()),i,t=0,h='',x,R=Math.round;
+ for(i=0;i<q.time.length;i++)if(q.time[i]===iso)t=i;
+ put('wi',icon(c.weather_code,178,!c.is_day));
+ put('wt',R(c.temperature_2m)+'<span style="font-size:34px;vertical-align:28px">°C</span>');
+ var pr=q.precipitation_probability_max[t];
+ put('wd',name(c.weather_code)+'<br><span class="hi">最高 '+R(q.temperature_2m_max[t])+'°</span> <span class="lo">最低 '+R(q.temperature_2m_min[t])+'°</span><br>濕度 '+R(c.relative_humidity_2m)+'%<br>降雨 '+(pr==null?'--':pr+'%'));
+ for(i=1;i<=5&&t+i<q.time.length;i++){x=q.time[t+i].split('-');
+  h+='<div class="f" style="left:'+(6+(i-1)*71)+'px"><p style="margin-top:6px">'+WE[new Date(+x[0],x[1]-1,+x[2]).getDay()].slice(0,3)+'</p>'+icon(q.weather_code[t+i],56)+'<p class="hi">'+R(q.temperature_2m_max[t+i])+'°</p><p class="lo">'+R(q.temperature_2m_min[t+i])+'°</p></div>'}
+ put('days',h)}
+function get(u,ok,no){var x=new XMLHttpRequest(),done=0;function bad(){if(!done){done=1;no()}}
+ x.open('GET',u,true);x.timeout=15000;x.onerror=x.ontimeout=bad;x.onload=function(){if(done)return;if(x.status===200&&ok(x.responseText))done=1;else bad()};x.send()}
+var timer;
+var WDATA=__WEATHER__;
+function weather(){
+ clearTimeout(timer);timer=setTimeout(function(){location.reload()},18e5);
+ var d=WDATA[ci];if(d){data=d;got=new Date().getTime()}show()}
+var i,l='';for(i=0;i<CITY.length;i++)l+='<a data-i="'+i+'">'+CITY[i][0]+'</a>';$('list').innerHTML=l;
+$('city').onclick=function(){$('pick').style.display='block'};
+$('pick').onclick=function(e){var v=e.target.getAttribute('data-i');$('pick').style.display='none';if(v!==null&&+v!==ci){ci=+v;save('city',v);data=null;show();weather()}};
+document.addEventListener('touchmove',function(e){e.preventDefault()},false);
+window.onresize=fit;fit();
+var o=(load('wx')||'').match(/^([0-9]+)[|]([0-9]+)[|](.*)$/);if(o&&+o[1]===ci)use(o[3],+o[2]);
+tick();weather();
+})();
+</script></body></html>
